@@ -18,11 +18,22 @@ import kotlinx.html.*
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.util.Properties
 
-// Load from environment variables (for production) or use defaults (for local dev)
-val GOOGLE_CLIENT_ID = System.getenv("GOOGLE_CLIENT_ID") ?: "${GOOGLE_CLIENT_ID}"
-val GOOGLE_CLIENT_SECRET = System.getenv("GOOGLE_CLIENT_SECRET") ?: "${GOOGLE_CLIENT_SECRET}"
-val REDIRECT_URI = System.getenv("REDIRECT_URI") ?: "http://localhost:8080/callback"
+// Load config from local.properties file, fallback to environment variables (for production)
+fun loadConfig(): Properties {
+    val props = Properties()
+    val stream = object {}.javaClass.getResourceAsStream("/local.properties")
+    if (stream != null) {
+        props.load(stream)
+    }
+    return props
+}
+
+val config = loadConfig()
+val GOOGLE_CLIENT_ID = config.getProperty("GOOGLE_CLIENT_ID") ?: System.getenv("GOOGLE_CLIENT_ID") ?: ""
+val GOOGLE_CLIENT_SECRET = config.getProperty("GOOGLE_CLIENT_SECRET") ?: System.getenv("GOOGLE_CLIENT_SECRET") ?: ""
+val REDIRECT_URI = config.getProperty("REDIRECT_URI") ?: System.getenv("REDIRECT_URI") ?: "http://localhost:8080/callback"
 val PORT = System.getenv("PORT")?.toIntOrNull() ?: 8080
 
 @Serializable
